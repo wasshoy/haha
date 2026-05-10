@@ -14,6 +14,7 @@
 
     html {
       -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
     }
 
     body {
@@ -22,15 +23,21 @@
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       background: #fff;
       color: transparent;
-      overflow-x: hidden;
     }
 
     .hair-layer {
       position: fixed;
-      inset: 0;
+      left: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 100;
       overflow: hidden;
+      transform: translateZ(0);
+      backface-visibility: hidden;
     }
 
     .hair {
@@ -432,6 +439,36 @@
   <script>
     (function () {
       const hairLayer = document.getElementById("hairLayer");
+
+      function syncHairLayerViewport() {
+        const vv = window.visualViewport;
+        if (!hairLayer || !vv) return;
+        hairLayer.style.left = vv.offsetLeft + "px";
+        hairLayer.style.top = vv.offsetTop + "px";
+        hairLayer.style.width = vv.width + "px";
+        hairLayer.style.height = vv.height + "px";
+        hairLayer.style.right = "auto";
+        hairLayer.style.bottom = "auto";
+      }
+
+      let syncScheduled = false;
+      function scheduleHairLayerSync() {
+        if (syncScheduled) return;
+        syncScheduled = true;
+        requestAnimationFrame(function () {
+          syncScheduled = false;
+          syncHairLayerViewport();
+        });
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("scroll", scheduleHairLayerSync, { passive: true });
+        window.visualViewport.addEventListener("resize", scheduleHairLayerSync, { passive: true });
+      }
+      window.addEventListener("resize", scheduleHairLayerSync, { passive: true });
+      window.addEventListener("scroll", scheduleHairLayerSync, { passive: true });
+      window.addEventListener("orientationchange", scheduleHairLayerSync, { passive: true });
+      syncHairLayerViewport();
 
       const hairColors = [
         "#2c1810",
