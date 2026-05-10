@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title></title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #fff;
+      color: transparent;
+      overflow-x: hidden;
+    }
+
+    .hair-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    .hair {
+      position: absolute;
+      opacity: var(--op, 0.72);
+      transform-origin: center center;
+      height: 1px;
+      border-radius: 0.5px;
+    }
+
+    .hair.planted {
+      opacity: var(--op, 0.72);
+      transform: translate(var(--tx2), var(--ty2)) rotate(var(--r2));
+    }
+
+    .timeline {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background: #fff;
+      border-inline: 1px solid color-mix(in srgb, #536471 18%, transparent);
+    }
+
+    .tl-bar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: max(env(safe-area-inset-top), 10px) 16px 12px;
+      background: color-mix(in srgb, #fff 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid color-mix(in srgb, #536471 14%, transparent);
+    }
+
+    .tl-bar-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e8ecf0, #dce2e8);
+    }
+
+    .tl-bar-mid {
+      flex: 1;
+      height: 36px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #eef1f4, #e4e9ee);
+      max-width: 160px;
+      margin: 0 auto;
+    }
+
+    .tl-post {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid color-mix(in srgb, #536471 12%, transparent);
+    }
+
+    .tl-avatar {
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #dde4ea, #cfd8e0);
+    }
+
+    .tl-avatar.sm {
+      width: 20px;
+      height: 20px;
+      margin-top: 4px;
+    }
+
+    .tl-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tl-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+    }
+
+    .sk {
+      border-radius: 4px;
+      background: linear-gradient(90deg, #eef1f4 0%, #e5eaef 50%, #eef1f4 100%);
+      background-size: 200% 100%;
+      animation: sk 2.4s ease-in-out infinite;
+    }
+
+    @keyframes sk {
+      0% {
+        background-position: 100% 0;
+      }
+      100% {
+        background-position: -100% 0;
+      }
+    }
+
+    .sk-name {
+      height: 14px;
+      width: 108px;
+      border-radius: 4px;
+    }
+
+    .sk-handle {
+      height: 13px;
+      width: 140px;
+      border-radius: 4px;
+      opacity: 0.85;
+    }
+
+    .sk-dot {
+      height: 13px;
+      width: 52px;
+      border-radius: 4px;
+      opacity: 0.75;
+    }
+
+    .sk-line {
+      height: 12px;
+      width: 100%;
+      border-radius: 4px;
+    }
+
+    .sk-line.w-92 {
+      width: 92%;
+    }
+
+    .sk-line.w-78 {
+      width: 78%;
+    }
+
+    .sk-line.w-64 {
+      width: 64%;
+    }
+
+    .sk-line.w-41 {
+      width: 41%;
+    }
+
+    .sk-media {
+      margin-top: 4px;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e8ecf1 0%, #dfe6ee 40%, #e8ecf1 100%);
+      border: 1px solid color-mix(in srgb, #536471 10%, transparent);
+    }
+
+    .sk-media.tall {
+      aspect-ratio: 3 / 4;
+      max-width: 220px;
+    }
+
+    .sk-actions {
+      display: flex;
+      gap: 28px;
+      margin-top: 4px;
+      padding-top: 4px;
+    }
+
+    .sk-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #dfe6ec;
+      opacity: 0.9;
+    }
+
+    .tl-thread {
+      padding-left: 56px;
+      padding-right: 16px;
+      padding-bottom: 10px;
+      margin-top: -6px;
+      border-bottom: 1px solid color-mix(in srgb, #536471 12%, transparent);
+    }
+
+    .tl-thread .tl-post {
+      border-bottom: none;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .tl-quote {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid color-mix(in srgb, #536471 14%, transparent);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tl-quote-inner-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tl-quote .sk-line.w-64 {
+      width: 88%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sk {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hair-layer" id="hairLayer"></div>
+
+  <main class="timeline">
+    <header class="tl-bar" aria-hidden="true">
+      <div class="tl-bar-dot sk"></div>
+      <div class="tl-bar-mid sk"></div>
+      <div class="tl-bar-dot sk"></div>
+    </header>
+
+    <article class="tl-post">
+      <div class="tl-avatar sk"></div>
+      <div class="tl-main">
+        <div class="tl-meta">
+          <div class="sk sk-name"></div>
+          <div class="sk sk-handle"></div>
+          <div class="sk sk-dot"></div>
+        </div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-line w-92"></div>
+        <div class="sk sk-line w-78"></div>
+        <div class="sk-media"></div>
+        <div class="sk-actions">
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="tl-post">
+      <div class="tl-avatar sk"></div>
+      <div class="tl-main">
+        <div class="tl-meta">
+          <div class="sk sk-name" style="width: 92px"></div>
+          <div class="sk sk-handle" style="width: 120px"></div>
+          <div class="sk sk-dot"></div>
+        </div>
+        <div class="sk sk-line w-92"></div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-line w-41"></div>
+        <div class="sk-actions">
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="tl-post">
+      <div class="tl-avatar sk"></div>
+      <div class="tl-main">
+        <div class="tl-meta">
+          <div class="sk sk-name" style="width: 76px"></div>
+          <div class="sk sk-handle" style="width: 156px"></div>
+          <div class="sk sk-dot"></div>
+        </div>
+        <div class="tl-quote">
+          <div class="tl-quote-inner-meta">
+            <div class="tl-avatar sm sk"></div>
+            <div class="sk sk-name" style="width: 72px; height: 12px"></div>
+          </div>
+          <div class="sk sk-line w-64"></div>
+          <div class="sk sk-line w-78"></div>
+        </div>
+        <div class="sk-actions">
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="tl-post">
+      <div class="tl-avatar sk"></div>
+      <div class="tl-main">
+        <div class="tl-meta">
+          <div class="sk sk-name" style="width: 118px"></div>
+          <div class="sk sk-handle" style="width: 132px"></div>
+          <div class="sk sk-dot"></div>
+        </div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-line w-92"></div>
+        <div class="sk sk-line w-64"></div>
+        <div class="sk-media tall"></div>
+        <div class="sk-actions">
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="tl-post">
+      <div class="tl-avatar sk"></div>
+      <div class="tl-main">
+        <div class="tl-meta">
+          <div class="sk sk-name" style="width: 84px"></div>
+          <div class="sk sk-handle" style="width: 148px"></div>
+          <div class="sk sk-dot"></div>
+        </div>
+        <div class="sk sk-line w-78"></div>
+        <div class="sk sk-line"></div>
+        <div class="sk-actions">
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+        </div>
+      </div>
+    </article>
+
+    <div class="tl-thread">
+      <article class="tl-post">
+        <div class="tl-avatar sk"></div>
+        <div class="tl-main">
+          <div class="tl-meta">
+            <div class="sk sk-name" style="width: 96px"></div>
+            <div class="sk sk-handle" style="width: 128px"></div>
+            <div class="sk sk-dot"></div>
+          </div>
+          <div class="sk sk-line"></div>
+          <div class="sk sk-line w-92"></div>
+          <div class="sk sk-line w-78"></div>
+          <div class="sk sk-line w-41"></div>
+          <div class="sk-actions">
+            <div class="sk-icon"></div>
+            <div class="sk-icon"></div>
+            <div class="sk-icon"></div>
+            <div class="sk-icon"></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <article class="tl-post">
+      <div class="tl-avatar sk"></div>
+      <div class="tl-main">
+        <div class="tl-meta">
+          <div class="sk sk-name" style="width: 102px"></div>
+          <div class="sk sk-handle" style="width: 138px"></div>
+          <div class="sk sk-dot"></div>
+        </div>
+        <div class="sk sk-line w-92"></div>
+        <div class="sk sk-line"></div>
+        <div class="sk-media"></div>
+        <div class="sk-actions">
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="tl-post">
+      <div class="tl-avatar sk"></div>
+      <div class="tl-main">
+        <div class="tl-meta">
+          <div class="sk sk-name" style="width: 88px"></div>
+          <div class="sk sk-handle" style="width: 144px"></div>
+          <div class="sk sk-dot"></div>
+        </div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-line w-64"></div>
+        <div class="sk-actions">
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+          <div class="sk-icon"></div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      const hairLayer = document.getElementById("hairLayer");
+
+      const hairColors = [
+        "#2c1810",
+        "#3d2318",
+        "#5c4033",
+        "#8b6914",
+        "#6b5344",
+        "#4a3728",
+        "#1a1210",
+      ];
+
+      function randomBetween(a, b) {
+        return a + Math.random() * (b - a);
+      }
+
+      function randomInt(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+      }
+
+      function spawnHair() {
+        const color = hairColors[(Math.random() * hairColors.length) | 0];
+        const len = randomBetween(32, 96);
+        const el = document.createElement("div");
+        el.className = "hair planted";
+        el.style.width = Math.round(len) + "px";
+        el.style.backgroundColor = color;
+
+        el.style.left = randomBetween(2, 94) + "%";
+        el.style.top = randomBetween(3, 94) + "%";
+
+        const drift = randomBetween(-28, 28);
+        const driftY = randomBetween(-18, 35);
+        el.style.setProperty("--tx2", drift * 0.35 + "px");
+        el.style.setProperty("--ty2", driftY * 0.5 + "px");
+        el.style.setProperty("--r2", randomBetween(-60, 60) + "deg");
+        el.style.setProperty("--op", String(randomBetween(0.52, 0.82)));
+
+        hairLayer.appendChild(el);
+      }
+
+      window.addEventListener("load", function () {
+        const initial = randomInt(5, 14);
+        for (let i = 0; i < initial; i++) spawnHair();
+      });
+    })();
+  </script>
+</body>
+</html>
